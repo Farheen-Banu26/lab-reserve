@@ -417,12 +417,24 @@ The following are documented trade-offs and observations from the reviews above;
 ## 14. Screenshots
 
 Screenshots have not been captured yet. Placeholder entries are reserved below for the assessment submission:
+Login / Register page - <img width="357" height="377" alt="image" src="https://github.com/user-attachments/assets/5cb37d5f-2e99-47f7-b3b2-db5b818922fb" />
+<img width="356" height="455" alt="image" src="https://github.com/user-attachments/assets/d49fa629-e810-491d-88fe-b7e4b8e8e95f" />
 
-- [ ] _Login / Register page — screenshot to be added_
-- [ ] _Student dashboard — screenshot to be added_
-- [ ] _My Bookings (create + track reservations) — screenshot to be added_
-- [ ] _Admin booking review (approve/reject) — screenshot to be added_
-- [ ] _Admin laboratory & equipment management — screenshot to be added_
+
+Student dashboard — <img width="1893" height="901" alt="image" src="https://github.com/user-attachments/assets/0cf5dd22-e215-4731-84b9-015f4b49adb0" />
+
+My Bookings (create + track reservations) —  <img width="1902" height="681" alt="image" src="https://github.com/user-attachments/assets/5374f024-93fd-4b26-9a4f-3a8f218933d7" />
+ <img width="1877" height="770" alt="image" src="https://github.com/user-attachments/assets/8d8443dc-726f-4cf2-bd45-521f45000f46" />
+ <img width="1402" height="395" alt="image" src="https://github.com/user-attachments/assets/f5523a56-7073-4c66-aeec-7b1abdd85f52" />
+
+Admin dashboard — <img width="1895" height="587" alt="image" src="https://github.com/user-attachments/assets/6e705844-8f5e-445e-b306-b7a665bd8f3e" />
+
+<img width="1427" height="877" alt="image" src="https://github.com/user-attachments/assets/87c655ff-7d28-4ae8-bef1-67bfa5114284" />
+
+Admin laboratory & equipment management — <img width="1097" height="775" alt="image" src="https://github.com/user-attachments/assets/631e68cf-b188-4e6f-8515-d156d0f79224" />
+<img width="1067" height="830" alt="image" src="https://github.com/user-attachments/assets/e6f583ae-b1f6-4c9f-b667-1af2dc447cc2" />
+
+
 
 ## 15. AI-Assisted Development Experience
 
