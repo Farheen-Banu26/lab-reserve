@@ -142,15 +142,18 @@ const MyBookings = () => {
     }
   };
 
-  const formatDate = (date) => {
-    if (!date) return '—';
+  
+const formatDate = (date) => {
+  if (!date) return 'N/A';
 
-    return new Date(date).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
+  return new Date(date).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+};
+
 
   const counts = {
     all: bookings.length,

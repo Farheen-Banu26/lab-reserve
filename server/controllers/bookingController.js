@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
 import Lab from '../models/Lab.js';
@@ -6,6 +7,41 @@ import Equipment from '../models/Equipment.js';
 const isValidId = (id) => mongoose.isObjectIdOrHexString(id);
 
 const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+// Get today's date and time in the institution's timezone.
+const getIndiaDateTime = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value])
+  );
+
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    time: `${values.hour}:${values.minute}`
+  };
+};
+
+// Check whether a booking date and start time are in the past.
+const isPastBookingTime = (bookingDate, startTime) => {
+  const current = getIndiaDateTime();
+
+  if (bookingDate < current.date) return true;
+
+  if (bookingDate === current.date) {
+    return startTime <= current.time;
+  }
+
+  return false;
+};
 
 // Create a booking request (Student and Faculty)
 export const createBooking = async (req, res, next) => {
@@ -60,35 +96,36 @@ export const createBooking = async (req, res, next) => {
       });
     }
 
-    const date = new Date(bookingDate);
+    if (
+      typeof bookingDate !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(bookingDate)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid booking date'
+      });
+    }
 
-    if (Number.isNaN(date.getTime())) {
+    const parsedDate = new Date(`${bookingDate}T00:00:00.000Z`);
+
+    if (
+      Number.isNaN(parsedDate.getTime()) ||
+      parsedDate.toISOString().slice(0, 10) !== bookingDate
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Invalid booking date'
       });
     }
 
-    // Compare calendar dates using UTC.
-    const bookingDay = new Date(Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate()
-    ));
-
-    const today = new Date();
-    const todayUTC = new Date(Date.UTC(
-      today.getUTCFullYear(),
-      today.getUTCMonth(),
-      today.getUTCDate()
-    ));
-
-    if (bookingDay < todayUTC) {
+    if (isPastBookingTime(bookingDate, startTime)) {
       return res.status(400).json({
         success: false,
-        message: 'Booking date cannot be in the past'
+        message: 'Booking date and start time must be in the future'
       });
     }
+
+    const bookingDay = parsedDate;
 
     const participantCount = Number(participants);
 
@@ -124,11 +161,12 @@ export const createBooking = async (req, res, next) => {
       if (
         !equipmentExists ||
         !equipmentExists.isAvailable ||
+        equipmentExists.condition !== 'good' ||
         equipmentExists.lab.toString() !== lab
       ) {
         return res.status(400).json({
           success: false,
-          message: 'Equipment is unavailable or does not belong to this laboratory'
+          message: 'Equipment is unavailable, not in good condition, or does not belong to this laboratory'
         });
       }
     }
@@ -228,6 +266,50 @@ export const updateBookingStatus = async (req, res, next) => {
     }
 
     if (status === 'approved') {
+      const lab = await Lab.findById(booking.lab);
+
+      if (!lab || !lab.isAvailable) {
+        return res.status(409).json({
+          success: false,
+          message: 'The laboratory no longer exists or is unavailable'
+        });
+      }
+
+      if (booking.participants > lab.capacity) {
+        return res.status(409).json({
+          success: false,
+          message: 'Participant count exceeds the current laboratory capacity'
+        });
+      }
+
+      if (booking.equipment) {
+        const equipment = await Equipment.findById(booking.equipment);
+
+        if (
+          !equipment ||
+          !equipment.isAvailable ||
+          equipment.condition !== 'good' ||
+          equipment.lab.toString() !== booking.lab.toString()
+        ) {
+          return res.status(409).json({
+            success: false,
+            message: 'The equipment is unavailable, not in good condition, or no longer belongs to this laboratory'
+          });
+        }
+      }
+
+      // Do not approve expired booking requests.
+      const bookingDateString = booking.bookingDate
+        .toISOString()
+        .slice(0, 10);
+
+      if (isPastBookingTime(bookingDateString, booking.startTime)) {
+        return res.status(409).json({
+          success: false,
+          message: 'This booking has expired and cannot be approved'
+        });
+      }
+
       const dayStart = new Date(booking.bookingDate);
       dayStart.setUTCHours(0, 0, 0, 0);
 
@@ -248,12 +330,10 @@ export const updateBookingStatus = async (req, res, next) => {
 
         if (!overlaps) return false;
 
-        // A full-lab booking conflicts with every booking in that lab.
         if (!booking.equipment || !existing.equipment) {
           return true;
         }
 
-        // Equipment bookings conflict when they reserve the same item.
         return booking.equipment.toString() ===
           existing.equipment.toString();
       });

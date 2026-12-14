@@ -59,15 +59,18 @@ const AdminBookings = () => {
     }
   };
 
-  const formatDate = (date) => {
-    if (!date) return '—';
+  
 
-    return new Date(date).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
+const formatDate = (date) => {
+  if (!date) return 'N/A';
+
+  return new Date(date).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+};
 
   const counts = {
     all: bookings.length,
